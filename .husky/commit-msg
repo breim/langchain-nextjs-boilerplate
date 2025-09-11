@@ -1,0 +1,8 @@
+commit_regex='^.{10,}$'
+
+if ! grep -qE "$commit_regex" "$1"; then
+    echo "❌ Commit message is too short. Please provide a meaningful commit message (at least 10 characters)."
+    exit 1
+fi
+
+echo "✅ Commit message looks good!" 
