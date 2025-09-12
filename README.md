@@ -1,4 +1,4 @@
-# Next.js MCP Chat Application
+# LangChain Next.js Boilerplate
 
 A modern full-stack chat application built with Next.js that integrates with MCP (Model Context Protocol) servers and OpenAI's GPT models. Features include real-time conversations, AI agent capabilities, and secure user authentication.
 
