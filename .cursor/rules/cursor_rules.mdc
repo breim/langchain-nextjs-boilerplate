@@ -1,0 +1,206 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+# Next.js Development Rules - Cursor AI Prompt
+
+** NEVER COMMENT IN THE CODE NO MATTER WHAT **
+
+## Tech Stack
+
+- **Framework**: Next.js (App Router)
+- **ORM**: Prisma
+- **Validation**: Zod + React Hook Form
+- **UI**: shadcn/ui + Tailwind CSS (black/white theme)
+- **Notifications**: Toast (sonner)
+
+## File Structure & Architecture
+
+### 1. Zod Schemas (`@/schemas/[feature].ts`)
+
+```typescript
+import { z } from 'zod'
+
+export const featureSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  description: z.string().optional()
+})
+
+export type FeatureFormData = z.infer<typeof featureSchema>
+```
+
+### 1.1. Prisma Schemas
+
+Database Conventions (Prisma Schema)
+Naming Standards
+
+Tables: Lowercase, plural with @@map directive
+Fields: camelCase in schema, snake_case in database with @map directive
+Auto-generated fields: Always map to snake_case
+
+```typescript
+prismamodel User {
+  id        String   @id @default(cuid())
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tools Tool[]
+
+  @@map("users")
+}
+
+model Tool {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  userId      String   @map("user_id")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("tools")
+}
+```
+
+### 2. Server Actions (`@/actions/[feature].ts`)
+
+```typescript
+'use server'
+
+import { prisma } from '@/lib/prisma'
+import { featureSchema } from '@/schemas/[feature]'
+
+// Standard naming conventions:
+export async function getFeature(id: string) {}
+export async function getFeatures() {}
+export async function createFeature(data: FeatureFormInput) {}
+export async function updateFeature(data: FeatureFormInput) {}
+export async function deleteFeature(id: string) {}
+```
+
+### 3. Component Organization
+
+- **Feature-specific**: `./_components/[component-name].tsx` (relative imports)
+- **shadcn/ui**: `@/components/ui/[component-name]` (absolute imports)
+- **Global custom**: `@/components/[component-name]` (absolute imports)
+- **Pages**: `src/app/dashboard/[feature]/page.tsx`
+
+## TypeScript Patterns
+
+### Prisma Type Usage
+
+```typescript
+import { Tool, Task, User } from '@prisma/client'
+
+// Form input types (omit auto-generated fields)
+export type ToolFormInput = Omit<
+  Tool,
+  'id' | 'createdAt' | 'updatedAt' | 'userId' | 'companyId'
+> & {
+  id?: string // optional for updates
+  companyId?: string // optional overrides
+}
+```
+
+### Server Action Pattern
+
+```typescript
+export async function updateTool(data: ToolFormInput) {
+  if (!data.id) throw new Error('Tool ID is required')
+
+  const session = await getServerSession(authOptions)
+  const currentCompany = await getCurrentCompany()
+
+  if (!currentCompany) throw new Error('Company not found')
+
+  const { id, config, ...rest } = data
+
+  await prisma.tool.update({
+    where: { id },
+    data: {
+      ...rest,
+      userId: session.user.id,
+      companyId: currentCompany.id,
+      config: config as object // type casting for JSON fields
+    }
+  })
+
+  revalidatePath('/dashboard/tools')
+}
+```
+
+## Frontend Implementation
+
+### Form Setup
+
+```typescript
+import { featureSchema } from '@/schemas/[feature]'
+import { createFeature, updateFeature } from '@/actions/[feature]'
+import { zodResolver } from '@hookform/resolvers/zod'
+
+const form = useForm<z.infer<typeof featureSchema>>({
+  resolver: zodResolver(featureSchema),
+  defaultValues: {}
+})
+
+const handleSubmit = async (data: z.infer<typeof featureSchema>) => {
+  try {
+    await createFeature(data)
+    toast.success('Success message')
+  } catch (error) {
+    toast.error('Error message')
+  }
+}
+```
+
+## shadcn/ui Guidelines
+
+### Installation & Usage
+
+- **Install command**: `npx shadcn@latest add [component-name]`
+- **Always use shadcn/ui** components when available
+- **Maintain black/white color scheme**
+- **Components are copied**, not installed as dependencies
+
+### Import Examples
+
+```typescript
+// Local component (relative)
+import { TaskCard } from './_components/task-card'
+
+// shadcn/ui component (absolute)
+import { Button } from '@/components/ui/button'
+
+// Global custom component (absolute)
+import { PageHeader } from '@/components/page-header'
+```
+
+## Implementation Checklist
+
+For any new feature:
+
+1. **Schema**: Create/update Zod schema in `@/schemas/[feature].ts`
+2. **Actions**: Implement CRUD operations in `@/actions/[feature].ts`
+3. **Types**: Define FormInput types using Prisma types
+4. **Page**: Create page in `src/app/dashboard/[feature]/page.tsx`
+5. **Components**: Use shadcn/ui components with proper organization
+6. **Validation**: Client + server validation with Zod
+7. **Feedback**: Toast notifications for user actions
+8. **Error Handling**: Proper try/catch with meaningful messages
+
+## Code Standards
+
+- **TypeScript**: Strong typing, use Prisma types as source of truth
+- **Imports**: Absolute imports with `@/` prefix
+- **Validation**: Data validation on both client and server
+- **Separation**: Clear client/server component separation
+- **Naming**: Follow established conventions (getFeature, createFeature, etc.)
+- **Accessibility**: Use shadcn's built-in a11y features
+- **Responsive**: Mobile-first design with Tailwind
