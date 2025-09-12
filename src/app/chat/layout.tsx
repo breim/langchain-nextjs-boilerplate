@@ -1,22 +1,19 @@
-import { getConversations } from '@/actions/conversation'
-import { ConversationList } from './_components/conversation-list'
+'use client'
 
-export default async function ChatLayout({
-  children,
-  params
+import { ConversationListContainer } from './_components/conversation-list-container'
+import { useParams } from 'next/navigation'
+
+export default function ChatLayout({
+  children
 }: {
   children: React.ReactNode
-  params: Promise<{ conversationId?: string }>
 }) {
-  const { conversationId } = await params
-  const conversations = await getConversations()
+  const params = useParams()
+  const conversationId = params.conversationId as string | undefined
 
   return (
     <div className="flex h-screen">
-      <ConversationList
-        conversations={conversations}
-        currentConversationId={conversationId}
-      />
+      <ConversationListContainer currentConversationId={conversationId} />
       <div className="flex-1 flex flex-col">{children}</div>
     </div>
   )
