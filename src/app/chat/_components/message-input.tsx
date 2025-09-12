@@ -51,7 +51,7 @@ export function MessageInput({ conversationId }: MessageInputProps) {
           disabled={isLoading}
         />
         <Button type="submit" disabled={!message.trim() || isLoading}>
-          <Send className="w-4 h-4" />
+          <Send className="h-4 w-4" />
         </Button>
       </form>
     </div>

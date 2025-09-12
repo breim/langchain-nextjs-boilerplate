@@ -14,7 +14,7 @@ export default function ChatLayout({
   return (
     <div className="flex h-screen">
       <ConversationListContainer currentConversationId={conversationId} />
-      <div className="flex-1 flex flex-col">{children}</div>
+      <div className="flex flex-1 flex-col">{children}</div>
     </div>
   )
 }
