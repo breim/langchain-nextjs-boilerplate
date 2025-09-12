@@ -4,6 +4,7 @@ import './globals.css'
 import { AuthSessionProvider } from '@/components/session-provider'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import ConsentBanner from '@/components/ConsentBanner'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -33,6 +34,7 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthSessionProvider session={session}>{children}</AuthSessionProvider>
+        <ConsentBanner />
       </body>
     </html>
   )
