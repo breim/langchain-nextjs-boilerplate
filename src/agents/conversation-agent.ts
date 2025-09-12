@@ -1,0 +1,88 @@
+import { AgentExecutor, createStructuredChatAgent } from 'langchain/agents'
+import { ChatPromptTemplate } from '@langchain/core/prompts'
+import { pull } from 'langchain/hub'
+import { ChatOpenAI } from '@langchain/openai'
+import { StructuredTool } from '@langchain/core/tools'
+import { ConversationSummaryBufferMemory } from 'langchain/memory'
+
+export interface ConversationAgentConfig {
+  conversationId: string
+  tools: StructuredTool[]
+  memory: ConversationSummaryBufferMemory
+  systemPrompt?: string
+  verbose?: boolean
+}
+
+export class ConversationAgent {
+  private executor: AgentExecutor | null = null
+  private config: ConversationAgentConfig
+
+  constructor(config: ConversationAgentConfig) {
+    this.config = config
+  }
+
+  private async createAgent(): Promise<AgentExecutor> {
+    const llm = new ChatOpenAI({
+      modelName: 'gpt-4o-mini',
+      temperature: 0.7,
+      openAIApiKey: process.env.OPENAI_API_KEY
+    })
+
+    const prompt = await pull<ChatPromptTemplate>(
+      'hwchase17/structured-chat-agent'
+    )
+
+    const agent = await createStructuredChatAgent({
+      llm,
+      tools: this.config.tools,
+      prompt
+    })
+
+    return new AgentExecutor({
+      agent,
+      tools: this.config.tools,
+      memory: this.config.memory,
+      verbose: this.config.verbose || process.env.NODE_ENV === 'development',
+      maxIterations: 10,
+      returnIntermediateSteps: false
+    })
+  }
+
+  async execute(input: string): Promise<string> {
+    try {
+      if (!this.executor) {
+        console.log(
+          `[AGENT] Creating new agent for conversation ${this.config.conversationId}`
+        )
+        this.executor = await this.createAgent()
+      }
+
+      console.log(`[AGENT] Executing with ${this.config.tools.length} tools`)
+
+      const response = await this.executor.invoke({ input })
+
+      return response.output
+    } catch (error) {
+      console.error(
+        `[AGENT] Error in conversation ${this.config.conversationId}:`,
+        error
+      )
+      throw new Error(`Failed to process message: ${error}`)
+    }
+  }
+
+  async refreshTools(newTools: StructuredTool[]): Promise<void> {
+    console.log(
+      `[AGENT] Refreshing tools for conversation ${this.config.conversationId}`
+    )
+    this.config.tools = newTools
+    this.executor = null // Force recreation with new tools
+  }
+
+  getToolsInfo(): Array<{ name: string; description: string }> {
+    return this.config.tools.map(tool => ({
+      name: tool.name,
+      description: tool.description
+    }))
+  }
+}
