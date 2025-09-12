@@ -66,14 +66,14 @@ export function ConversationListContainer({
 
 function ConversationListSkeleton() {
   return (
-    <div className="w-64 h-screen bg-gray-50 border-r border-gray-200 flex flex-col">
-      <div className="p-4 border-b border-gray-200">
-        <div className="w-full h-8 bg-gray-200 rounded animate-pulse" />
+    <div className="flex h-screen w-64 flex-col border-r border-gray-200 bg-gray-50">
+      <div className="border-b border-gray-200 p-4">
+        <div className="h-8 w-full animate-pulse rounded bg-gray-200" />
       </div>
       <div className="flex-1 overflow-y-auto p-2">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="w-full p-3 mb-2">
-            <div className="h-4 bg-gray-200 rounded animate-pulse" />
+          <div key={i} className="mb-2 w-full p-3">
+            <div className="h-4 animate-pulse rounded bg-gray-200" />
           </div>
         ))}
       </div>
@@ -89,11 +89,11 @@ function ConversationListError({
   onRetry: () => void
 }) {
   return (
-    <div className="w-64 h-screen bg-gray-50 border-r border-gray-200 flex flex-col items-center justify-center p-4">
-      <p className="text-red-500 text-sm mb-4 text-center">{error}</p>
+    <div className="flex h-screen w-64 flex-col items-center justify-center border-r border-gray-200 bg-gray-50 p-4">
+      <p className="mb-4 text-center text-sm text-red-500">{error}</p>
       <button
         onClick={onRetry}
-        className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+        className="rounded bg-blue-500 px-4 py-2 text-white transition-colors hover:bg-blue-600"
       >
         Try Again
       </button>

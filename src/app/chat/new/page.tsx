@@ -34,15 +34,15 @@ export default function NewChatPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-sm border">
-        <h2 className="text-xl font-semibold mb-4">Start New Conversation</h2>
+    <div className="flex flex-1 items-center justify-center bg-gray-50">
+      <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
+        <h2 className="mb-4 text-xl font-semibold">Start New Conversation</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="title"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="mb-1 block text-sm font-medium text-gray-700"
             >
               Conversation Title
             </label>
