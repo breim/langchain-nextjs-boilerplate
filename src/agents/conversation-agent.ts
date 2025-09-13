@@ -44,7 +44,7 @@ export class ConversationAgent {
       memory: this.config.memory,
       verbose: this.config.verbose || process.env.NODE_ENV === 'development',
       maxIterations: 10,
-      returnIntermediateSteps: false
+      returnIntermediateSteps: true
     })
   }
 
@@ -61,7 +61,28 @@ export class ConversationAgent {
 
       const response = await this.executor.invoke({ input })
 
-      return response.output
+      // Check if the response contains structured data markers from intermediate steps
+      let finalOutput = response.output
+
+      if (response.intermediateSteps && response.intermediateSteps.length > 0) {
+        // Look for structured data in the tool responses
+        for (const step of response.intermediateSteps) {
+          if (step.observation && typeof step.observation === 'string') {
+            if (step.observation.includes('__MCP_STRUCTURED_DATA__')) {
+              // Extract structured data from tool response and append to final output
+              const structuredMatch = step.observation.match(
+                /__MCP_STRUCTURED_DATA__([\s\S]*?)__MCP_STRUCTURED_DATA_END__/
+              )
+              if (structuredMatch) {
+                finalOutput = `${response.output}\n\n__MCP_STRUCTURED_DATA__\n${structuredMatch[1]}\n__MCP_STRUCTURED_DATA_END__`
+                break
+              }
+            }
+          }
+        }
+      }
+
+      return finalOutput
     } catch (error) {
       console.error(
         `[AGENT] Error in conversation ${this.config.conversationId}:`,
