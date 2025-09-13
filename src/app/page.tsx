@@ -3,7 +3,14 @@ import { AuthStatus } from '@/components/auth-status'
 
 export default function Home() {
   return (
-    <div className="grid min-h-screen grid-rows-[auto_1fr_auto] items-center justify-items-center gap-16 p-8 pb-20 font-sans sm:p-20">
+    <div className="relative grid min-h-screen grid-rows-[auto_1fr_auto] items-center justify-items-center gap-16 p-8 pb-20 font-sans sm:p-20">
+      <Image
+        src="/background.png"
+        alt="Background"
+        fill
+        className="-z-10 object-cover opacity-50"
+        priority
+      />
       <header className="row-start-1 flex w-full justify-end">
         <AuthStatus />
       </header>
