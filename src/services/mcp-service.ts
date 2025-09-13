@@ -10,9 +10,50 @@ export interface MCPTool {
 
 export interface MCPResponse {
   content: Array<{
-    type: 'text'
+    type: 'text' | 'structured'
     text: string
+    data?: {
+      type: 'pokemon' | 'pokemon_basic'
+      payload: PokemonStructuredData | PokemonBasicStructuredData
+    }
   }>
+}
+
+export interface PokemonStructuredData {
+  id: number
+  name: string
+  height: number
+  weight: number
+  base_experience: number
+  types: string[]
+  description: string
+  abilities: Array<{
+    name: string
+    is_hidden: boolean
+  }>
+  stats: Array<{
+    name: string
+    base_stat: number
+  }>
+  sprites: {
+    front_default: string | null
+    front_shiny: string | null
+  }
+  species_info: {
+    color: string
+    habitat: string
+    generation: string
+  }
+}
+
+export interface PokemonBasicStructuredData {
+  id: number
+  name: string
+  height: number
+  weight: number
+  base_experience: number
+  types: string[]
+  sprite: string | null
 }
 
 const DEFAULT_BASE_URL = 'http://localhost:3001'

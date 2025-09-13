@@ -76,6 +76,22 @@ const createMCPStructuredTool = (mcpTool: MCPTool): StructuredTool => {
           this.name,
           (args ?? {}) as Record<string, unknown>
         )
+
+        // Check if any content has structured data
+        const hasStructuredData = result.content.some(
+          c => c.type === 'structured' && c.data
+        )
+
+        if (hasStructuredData) {
+          // Return structured data as JSON embedded in the response
+          const structuredContent = result.content.find(
+            c => c.type === 'structured' && c.data
+          )
+          if (structuredContent?.data) {
+            return `${structuredContent.text}\n\n__MCP_STRUCTURED_DATA__\n${JSON.stringify(structuredContent.data)}\n__MCP_STRUCTURED_DATA_END__`
+          }
+        }
+
         return result.content.map(c => c.text).join('\n')
       } catch (error) {
         throw new Error(`Error calling MCP tool ${this.name}: ${error}`)
